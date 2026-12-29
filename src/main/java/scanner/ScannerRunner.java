@@ -9,7 +9,6 @@ import java.util.List;
 public class ScannerRunner {
 
     public static void main(String[] args) {
-        String recipient = System.getenv().getOrDefault("ALERT_EMAIL", "alerts@example.com");
 
         ScannerConfig config = new ScannerConfig(
                 List.of("NFE"),

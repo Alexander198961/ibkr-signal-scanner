@@ -1,13 +1,9 @@
 package client;
-import color.Color;
 import ibclient.EWrapperImpl;
 import com.ib.client.EClientSocket;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
 import ibclient.IBSignalHandler;
 import java.util.List;
-import java.util.Optional;
 
 import charts.TimeUnit;
 
@@ -32,12 +28,7 @@ public class MarketDataClient {
     public void stopSignalHandler() {
         ibSignalHandler.stop();
     }
-    protected List<Bar> requestIbData(String ticker) throws Exception {
-        final BarDataFetcher barDataFetcher = new BarDataFetcher(wrapper);
-        Contract contract = new USStockContract(ticker);
-        List<Bar> barList = barDataFetcher.addNewBars(contract, new TimeUnit("1 day", "2 D"));
-        return barList;
-    }
+
 
     public List<Bar> requestIbData(List<Bar> barList, String ticker) throws Exception {
 

@@ -1,5 +1,6 @@
 package indicators;
 
+import color.Colors;
 import scanner.ScannerConfig;
 
 public class ChannelDetector {
@@ -36,14 +37,12 @@ public class ChannelDetector {
         this.ema = ema;
         highEmaChanel = ema + emaSpikeThreshold * attr;
         lowEmaChanel = ema - emaSpikeThreshold * attr;
-        System.out.println("highEmaChanel==" + highEmaChanel);
         if (highEmaChanel < currentValue) {
-
-            System.out.println("\u001B[31m" + " UPPER Channel SELL RIGHT NOW" + "\u001B[0m");
+            System.out.println(Colors.ANSI_GREEN + " UPPER Channel SELL RIGHT NOW" + Colors.ANSI_RESET);
             return true;
         }
         else if( (currentValue<lowEmaChanel) || lowEmaChanel<currentValue && currentValue < ema){
-            System.out.println("\u001B[31m" + " oversold area" + "\u001B[0m");
+            System.out.println(Colors.ANSI_RED+ " oversold area" + Colors.ANSI_RESET);
             return false;
         }
         return false;

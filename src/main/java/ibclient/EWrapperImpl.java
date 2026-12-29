@@ -17,37 +17,20 @@ public class EWrapperImpl implements EWrapper {
     private EClientSocket clientSocket;
     private double unrealizedPnL = 0;
 
-    private Map<String, Double> positions = new HashMap<>();
+
     private Map <Integer, Double> myTickets = new HashMap<>();
 
-    public String getFinancialSummaryData() {
-        return financialSummaryData;
-    }
-
-    public void setFinancialSummaryData(String financialSummaryData) {
-        this.financialSummaryData = financialSummaryData;
-    }
-
-    private String financialSummaryData;
-
-    public Map<String, Double> getPositionCountMap() {
-        return positionCountMap;
-    }
-
-    public void setPositionCountMap(Map<String, Double> positionCountMap) {
-        this.positionCountMap = positionCountMap;
-    }
-
-    private Map <String, Double> positionCountMap = new HashMap<>();
 
 
-    public Map<Contract, Double> getPositionCountMapPrice() {
-        return positionCountMapPrice;
-    }
 
-    public void setPositionCountMapPrice(Map<Contract, Double> positionCountMapPrice) {
-        this.positionCountMapPrice = positionCountMapPrice;
-    }
+
+
+
+
+
+
+
+
 
     private Map <Contract, Double> positionCountMapPrice = new HashMap<>();
     private List<Bar> listBars = new ArrayList<Bar>();
@@ -89,14 +72,9 @@ public class EWrapperImpl implements EWrapper {
         this.errorCode = errorCode;
     }
 
-    public Map getPosition()
-    {
-        return positions;
-    }
     protected int currentOrderId = -1;
 
-    private double tickerPrice;
-    private String ticketName;
+
     //! [socket_declare]
 
     //! [socket_init]
@@ -123,7 +101,7 @@ public class EWrapperImpl implements EWrapper {
                 myTickets.put(tickerId, price);
                 if(price>1.0) {
                     System.out.println("Srt up PRICEEEEE!!!!!!@222222222==" + price);
-                    setTicketPrice(price);
+
                 }
                 else {
                     System.out.println("Tick Price. Ticker Id:" + tickerId + ", Field: " + field + ", Price of ticket: " + price + ", CanAutoExecute: " + attribs.canAutoExecute()
@@ -151,16 +129,7 @@ public class EWrapperImpl implements EWrapper {
     //! [ticksize]
 
     //! [tickoptioncomputation]
-    /*
-    @Override
-    public void tickOptionComputation(int tickerId, int field, int tickAttrib,
-                                      double impliedVol, double delta, double optPrice,
-                                      double pvDividend, double gamma, double vega, double theta,
-                                      double undPrice) {
-        System.out.println("TickOptionComputation. TickerId: "+tickerId+", field: "+field+", TickAttrib: "+tickAttrib+", ImpliedVolatility: "+impliedVol+", Delta: "+delta
-                +", OptionPrice: "+optPrice+", pvDividend: "+pvDividend+", Gamma: "+gamma+", Vega: "+vega+", Theta: "+theta+", UnderlyingPrice: "+undPrice);
-    }
-    */
+
     //! [tickoptioncomputation]
 
     //! [tickgeneric]
@@ -385,7 +354,6 @@ public class EWrapperImpl implements EWrapper {
     //! [fundamentaldata]
     @Override
     public void fundamentalData(int reqId, String data) {
-        this.financialSummaryData = data;
         System.out.println("FundamentalData. ReqId: ["+reqId+"] - Data: ["+data+"]");
     }
     //! [fundamentaldata]
@@ -838,13 +806,7 @@ public class EWrapperImpl implements EWrapper {
 
     }
 
-    public  void  setTicketPrice(double tickerPrice) {
-        this.tickerPrice = tickerPrice;
-    }
 
-    public double getTickerPrice() {
-        return tickerPrice;
-    }
 
     public int getErrorCode() {
         return errorCode;

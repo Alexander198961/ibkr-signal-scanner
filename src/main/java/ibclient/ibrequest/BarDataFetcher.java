@@ -13,11 +13,6 @@ public final class BarDataFetcher extends BarDataRequest {
         this.wrapper = eWrapper;
     }
 
-    public List<Bar> addNewBars(Contract contract, TimeUnit timeUnit, List<Bar> lastBarList) throws Exception {
-        List<Bar> bars = requestHistoryData(contract, timeUnit);
-        return bars;
-    }
-
     public List<Bar> addNewBars(Contract contract, TimeUnit timeUnit) throws Exception {
         List<Bar> bars = requestHistoryData(contract, timeUnit);
         return bars;
