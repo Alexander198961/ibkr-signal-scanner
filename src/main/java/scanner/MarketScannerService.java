@@ -1,6 +1,6 @@
 package scanner;
+
 import client.MarketDataClient;
-import color.Colors;
 import com.ib.client.Bar;
 import indicators.*;
 
@@ -8,40 +8,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
-
 import java.util.logging.Level;
 import java.util.logging.Logger;
-public class MarketScannerService {
 
+public class MarketScannerService {
 
 
     private static final Logger LOGGER = Logger.getLogger(MarketScannerService.class.getName());
     private final MarketDataClient marketDataClient;
     private final Trend atrTrend;
-    private final Trend volumeTrend;
     private final ChannelDetector channelDetector;
-    private final AdxTrendImpl adxCalculator;
     private final Map<MacdType, Macd> macdCalculators;
-    private final Colors ansiColors;
+
 
     public MarketScannerService(
             MarketDataClient marketDataClient,
             Trend atrTrend,
-            Trend volumeTrend,
             ChannelDetector channelDetector,
-            AdxTrendImpl adxCalculator,
-            Map<MacdType, Macd> macdCalculators,
-
-            Colors ansiColors
+            Map<MacdType, Macd> macdCalculators
     ) {
         this.marketDataClient = Objects.requireNonNull(marketDataClient);
         this.atrTrend = Objects.requireNonNull(atrTrend);
-        this.volumeTrend = Objects.requireNonNull(volumeTrend);
         this.channelDetector = Objects.requireNonNull(channelDetector);
-        this.adxCalculator = Objects.requireNonNull(adxCalculator);
         this.macdCalculators = Objects.requireNonNull(macdCalculators);
-        this.ansiColors = Objects.requireNonNull(ansiColors);
+
     }
 
     public void scan(ScannerConfig config) {
@@ -49,7 +39,7 @@ public class MarketScannerService {
             try {
                 scanTicker(ticker, config);
             } catch (Exception ex) {
-                LOGGER.log(Level.FINEST,"Failed scanning ticker {}" +  ticker + ex.getCause());
+                LOGGER.log(Level.FINEST, "Failed scanning ticker {}" + ticker + ex.getCause());
             }
             System.out.println("===============================================");
         }
@@ -66,10 +56,10 @@ public class MarketScannerService {
         }
 
 
-        bars = marketDataClient.requestIbData(bars, ticker);
+        bars = marketDataClient.requestIbData(ticker);
 
         if (bars == null || bars.isEmpty()) {
-            System.out.println("No bar data available for {" + ticker  + "}, skipping");
+            System.out.println("No bar data available for {" + ticker + "}, skipping");
             return;
         }
 
@@ -90,7 +80,7 @@ public class MarketScannerService {
             MacdResult macdResult = macdCalculator.macdCalculation(closePrices);
             List<Double> emaList = macdResult.getEmaList();
             if (emaList == null || emaList.isEmpty()) {
-               // log.warn("Empty EMA list for {} ({})", ticker, macdType);
+                // log.warn("Empty EMA list for {} ({})", ticker, macdType);
                 continue;
             }
 
@@ -98,13 +88,13 @@ public class MarketScannerService {
             boolean isUpperChannel = channelDetector.checkChannel(lastEma, atrValue, lastClose, config.getEmaSpikeThreshold());
             anyUpperChannel |= isUpperChannel;
 
-         //   log.debug("Ticker={} MacdType={} UpperChannel={}", ticker, macdType, isUpperChannel);
+            //   log.debug("Ticker={} MacdType={} UpperChannel={}", ticker, macdType, isUpperChannel);
         }
 
         if (anyUpperChannel) {
             // todo fix
             System.out.println("UPPER channel!!!!!!!!!!!!!!!!");
-           // notification.sendNotification("UPPER Channel: " + ticker, config.alertRecipient());
+            // notification.sendNotification("UPPER Channel: " + ticker, config.alertRecipient());
         }
         //System.exit(0);
 /*

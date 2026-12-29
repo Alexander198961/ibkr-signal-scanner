@@ -2,8 +2,8 @@
  * and conditions of the IB API Non-Commercial License or the IB API Commercial License, as applicable. */
 
 package ibclient;
-import com.ib.client.*;
 
+import com.ib.client.*;
 
 import java.text.DecimalFormat;
 import java.util.*;
@@ -11,77 +11,25 @@ import java.util.Map.Entry;
 
 //! [ewrapperimpl]
 public class EWrapperImpl implements EWrapper {
+    protected int currentOrderId = -1;
     //! [ewrapperimpl]
     //! [socket_declare]
-    private EReaderSignal readerSignal;
-    private EClientSocket clientSocket;
-    private double unrealizedPnL = 0;
-
-
-    private Map <Integer, Double> myTickets = new HashMap<>();
-
-
-
-
-
-
-
-
-
-
-
-
-
-    private Map <Contract, Double> positionCountMapPrice = new HashMap<>();
-    private List<Bar> listBars = new ArrayList<Bar>();
-    private Set<Contract> contracts = new HashSet<>();
-
-    public Set<Contract> getOptionsContract() {
-        return optionsContract;
-    }
-
-    public void setOptionsContract(Set<Contract> optionsContract) {
-        this.optionsContract = optionsContract;
-    }
-
-    private Set<Contract>  optionsContract = new HashSet<>();
-    public void resetBar()
-    {
-        listBars = new ArrayList<Bar>();
-    }
-    public List<String> getBarTime() {
-        return barTime;
-    }
-
-    private List <String> barTime = new ArrayList<>();
-
-    public void resetBarTime()
-    {
-        this.barTime = new ArrayList<>();
-    }
-    public void cleanUpBarDayClosedList()
-    {
-        barDayClosedPrice.clear();
-    }
-    private List<Double> barDayClosedPrice = new ArrayList();
-    private double priceAverage;
-
-    private int errorCode=0;
-
-    public void setErrorCode(int errorCode) {
-        this.errorCode = errorCode;
-    }
-
-    protected int currentOrderId = -1;
-
-
-    //! [socket_declare]
+    private final EReaderSignal readerSignal;
+    private final EClientSocket clientSocket;
+    private final List<Bar> listBars = new ArrayList<>();
+    private final Set<Contract> contracts = new HashSet<>();
+    private final List<String> barTime = new ArrayList<>();
+    private int errorCode = 0;
 
     //! [socket_init]
     public EWrapperImpl() {
         readerSignal = new EJavaSignal();
         clientSocket = new EClientSocket(this, readerSignal);
     }
+
+
+    //! [socket_declare]
+
     //! [socket_init]
     public EClientSocket getClient() {
         return clientSocket;
@@ -91,40 +39,32 @@ public class EWrapperImpl implements EWrapper {
         return readerSignal;
     }
 
-    public int getCurrentOrderId() {
-        return currentOrderId;
-    }
-
     //! [tickprice]
     @Override
     public void tickPrice(int tickerId, int field, double price, TickAttrib attribs) {
-                myTickets.put(tickerId, price);
-                if(price>1.0) {
-                    System.out.println("Srt up PRICEEEEE!!!!!!@222222222==" + price);
 
-                }
-                else {
-                    System.out.println("Tick Price. Ticker Id:" + tickerId + ", Field: " + field + ", Price of ticket: " + price + ", CanAutoExecute: " + attribs.canAutoExecute()
-                            + ", pastLimit: " + attribs.pastLimit() + ", pre-open: " + attribs.preOpen());
+        System.out.println("Tick Price. Ticker Id:" + tickerId + ", Field: " + field + ", Price of ticket: " + price + ", CanAutoExecute: " + attribs.canAutoExecute()
+                + ", pastLimit: " + attribs.pastLimit() + ", pre-open: " + attribs.preOpen());
 
-                }
+
     }
-    //! [tickprice]
 
     //! [ticksize]
     @Override
     public void tickSize(int tickerId, int field, Decimal size) {
         System.out.println("Tick Size. Ticker Id:" + tickerId + ", Field: " + field + ", Size: " + size);
     }
+    //! [tickprice]
 
     //@Override
     public void tickOptionComputation(int i, int i1, int i2, double v, double v1, double v2, double v3, double v4, double v5, double v6, double v7) {
 
     }
 
-    //@Override
-    public void tickOptionComputation(int i, int i1, double v, double v1, double v2, double v3, double v4, double v5, double v6, double v7) {
-
+    //! [tickgeneric]
+    @Override
+    public void tickGeneric(int tickerId, int tickType, double value) {
+        System.out.println("Tick Generic. Ticker Id:" + tickerId + ", Field: " + TickType.getField(tickType) + ", Value: " + value);
     }
     //! [ticksize]
 
@@ -132,41 +72,34 @@ public class EWrapperImpl implements EWrapper {
 
     //! [tickoptioncomputation]
 
-    //! [tickgeneric]
-    @Override
-    public void tickGeneric(int tickerId, int tickType, double value) {
-        System.out.println("Tick Generic. Ticker Id:" + tickerId + ", Field: " + TickType.getField(tickType) + ", Value: " + value);
-    }
-    //! [tickgeneric]
-
     //! [tickstring]
     @Override
     public void tickString(int tickerId, int tickType, String value) {
         System.out.println("Tick string. Ticker Id:" + tickerId + ", Type: " + tickType + ", Value: " + value);
     }
+    //! [tickgeneric]
+
     //! [tickstring]
     @Override
     public void tickEFP(int tickerId, int tickType, double basisPoints,
                         String formattedBasisPoints, double impliedFuture, int holdDays,
                         String futureLastTradeDate, double dividendImpact,
                         double dividendsToLastTradeDate) {
-        System.out.println("TickEFP. "+tickerId+", Type: "+tickType+", BasisPoints: "+basisPoints+", FormattedBasisPoints: "+
-                formattedBasisPoints+", ImpliedFuture: "+impliedFuture+", HoldDays: "+holdDays+", FutureLastTradeDate: "+futureLastTradeDate+
-                ", DividendImpact: "+dividendImpact+", DividendsToLastTradeDate: "+dividendsToLastTradeDate);
+        System.out.println("TickEFP. " + tickerId + ", Type: " + tickType + ", BasisPoints: " + basisPoints + ", FormattedBasisPoints: " +
+                formattedBasisPoints + ", ImpliedFuture: " + impliedFuture + ", HoldDays: " + holdDays + ", FutureLastTradeDate: " + futureLastTradeDate +
+                ", DividendImpact: " + dividendImpact + ", DividendsToLastTradeDate: " + dividendsToLastTradeDate);
     }
+
     //! [orderstatus]
     @Override
     public void orderStatus(int orderId, String status, Decimal filled,
                             Decimal remaining, double avgFillPrice, int permId, int parentId,
                             double lastFillPrice, int clientId, String whyHeld, double mktCapPrice) {
-        System.out.println("TESTTT$$$$$$$$$$$$$$$$$");
-        //com.ib.client.OrderState orderState = new com.ib.client.Order();
         com.ib.client.Order order = new com.ib.client.Order();
-        System.out.println("OrderStatus. Id: "+orderId+", Status: "+status+", Filled"+filled+", Remaining: "+remaining
-                +", AvgFillPrice: "+avgFillPrice+", PermId: "+permId+", ParentId: "+parentId+", LastFillPrice: "+lastFillPrice+
-                ", ClientId: "+clientId+", WhyHeld: "+whyHeld+", MktCapPrice: "+mktCapPrice);
+        System.out.println("OrderStatus. Id: " + orderId + ", Status: " + status + ", Filled" + filled + ", Remaining: " + remaining
+                + ", AvgFillPrice: " + avgFillPrice + ", PermId: " + permId + ", ParentId: " + parentId + ", LastFillPrice: " + lastFillPrice +
+                ", ClientId: " + clientId + ", WhyHeld: " + whyHeld + ", MktCapPrice: " + mktCapPrice);
     }
-    //! [orderstatus]
 
     //! [openorder]
     @Override
@@ -174,14 +107,14 @@ public class EWrapperImpl implements EWrapper {
                           OrderState orderState) {
         System.out.println(EWrapperMsgGenerator.openOrder(orderId, contract, order, orderState));
     }
-    //! [openorder]
+    //! [orderstatus]
 
     //! [openorderend]
     @Override
     public void openOrderEnd() {
         System.out.println("OpenOrderEnd");
     }
-    //! [openorderend]
+    //! [openorder]
 
     //! [updateaccountvalue]
     @Override
@@ -189,156 +122,158 @@ public class EWrapperImpl implements EWrapper {
                                    String accountName) {
         System.out.println("UpdateAccountValue. Key: " + key + ", Value: " + value + ", Currency: " + currency + ", AccountName: " + accountName);
     }
-    //! [updateaccountvalue]
+    //! [openorderend]
 
     //! [updateportfolio]
     @Override
     public void updatePortfolio(Contract contract, Decimal position,
                                 double marketPrice, double marketValue, double averageCost,
                                 double unrealizedPNL, double realizedPNL, String accountName) {
-        System.out.println("UpdatePortfolio. "+contract.symbol()+", "+contract.secType()+" @ "+contract.exchange()
-                +": Position: "+position+", MarketPrice: "+marketPrice+", MarketValue: "+marketValue+", AverageCost: "+averageCost
-                +", UnrealizedPNL: "+unrealizedPNL+", RealizedPNL: "+realizedPNL+", AccountName: "+accountName);
+        System.out.println("UpdatePortfolio. " + contract.symbol() + ", " + contract.secType() + " @ " + contract.exchange()
+                + ": Position: " + position + ", MarketPrice: " + marketPrice + ", MarketValue: " + marketValue + ", AverageCost: " + averageCost
+                + ", UnrealizedPNL: " + unrealizedPNL + ", RealizedPNL: " + realizedPNL + ", AccountName: " + accountName);
     }
-    //! [updateportfolio]
+    //! [updateaccountvalue]
 
     //! [updateaccounttime]
     @Override
     public void updateAccountTime(String timeStamp) {
-        System.out.println("UpdateAccountTime. Time: " + timeStamp+"\n");
+        System.out.println("UpdateAccountTime. Time: " + timeStamp + "\n");
     }
-    //! [updateaccounttime]
+    //! [updateportfolio]
 
     //! [accountdownloadend]
     @Override
     public void accountDownloadEnd(String accountName) {
-        System.out.println("Account download finished: "+accountName+"\n");
+        System.out.println("Account download finished: " + accountName + "\n");
     }
-    //! [accountdownloadend]
+    //! [updateaccounttime]
 
     //! [nextvalidid]
     @Override
     public void nextValidId(int orderId) {
-        System.out.println("Next Valid Id: ["+orderId+"]");
+        System.out.println("Next Valid Id: [" + orderId + "]");
         currentOrderId = orderId;
     }
-    //! [nextvalidid]
+    //! [accountdownloadend]
 
     //! [contractdetails]
     @Override
     public void contractDetails(int reqId, ContractDetails contractDetails) {
         System.out.println(EWrapperMsgGenerator.contractDetails(reqId, contractDetails));
     }
+    //! [nextvalidid]
+
     //! [contractdetails]
     @Override
     public void bondContractDetails(int reqId, ContractDetails contractDetails) {
         System.out.println(EWrapperMsgGenerator.bondContractDetails(reqId, contractDetails));
     }
+
     //! [contractdetailsend]
     @Override
     public void contractDetailsEnd(int reqId) {
-        System.out.println("ContractDetailsEnd. "+reqId+"\n");
+        System.out.println("ContractDetailsEnd. " + reqId + "\n");
     }
-    //! [contractdetailsend]
 
     //! [execdetails]
     @Override
     public void execDetails(int reqId, Contract contract, Execution execution) {
 
-        System.out.println("ExecDetails. "+reqId+" - ["+contract.symbol()+"], ["+contract.secType()+"], ["+contract.currency()+"], ["+execution.execId()+
-                "], ["+execution.orderId()+"], ["+execution.shares()+"]"  + ", [" + execution.lastLiquidity() + "]");
+        System.out.println("ExecDetails. " + reqId + " - [" + contract.symbol() + "], [" + contract.secType() + "], [" + contract.currency() + "], [" + execution.execId() +
+                "], [" + execution.orderId() + "], [" + execution.shares() + "]" + ", [" + execution.lastLiquidity() + "]");
     }
-    //! [execdetails]
+    //! [contractdetailsend]
 
     //! [execdetailsend]
     @Override
     public void execDetailsEnd(int reqId) {
         System.out.println("INSIDEsssssss!!!!!!!!!!!!!");
-        System.out.println("ExecDetailsEnd. "+reqId+"\n");
+        System.out.println("ExecDetailsEnd. " + reqId + "\n");
     }
-    //! [execdetailsend]
+    //! [execdetails]
 
     //! [updatemktdepth]
     @Override
     public void updateMktDepth(int tickerId, int position, int operation,
                                int side, double price, Decimal size) {
-        System.out.println("UpdateMarketDepth. "+tickerId+" - Position: "+position+", Operation: "+operation+", Side: "+side+", Price: "+price+", Size: "+size+"");
+        System.out.println("UpdateMarketDepth. " + tickerId + " - Position: " + position + ", Operation: " + operation + ", Side: " + side + ", Price: " + price + ", Size: " + size);
     }
-    //! [updatemktdepth]
+    //! [execdetailsend]
 
     //! [updatemktdepthl2]
     @Override
     public void updateMktDepthL2(int tickerId, int position,
                                  String marketMaker, int operation, int side, double price, Decimal size, boolean isSmartDepth) {
-        System.out.println("UpdateMarketDepthL2. "+tickerId+" - Position: "+position+", Operation: "+operation+", Side: "+side+", Price: "+price+", Size: "+size+", isSmartDepth: "+isSmartDepth);
+        System.out.println("UpdateMarketDepthL2. " + tickerId + " - Position: " + position + ", Operation: " + operation + ", Side: " + side + ", Price: " + price + ", Size: " + size + ", isSmartDepth: " + isSmartDepth);
     }
-    //! [updatemktdepthl2]
+    //! [updatemktdepth]
 
     //! [updatenewsbulletin]
     @Override
     public void updateNewsBulletin(int msgId, int msgType, String message,
                                    String origExchange) {
-        System.out.println("News Bulletins. "+msgId+" - Type: "+msgType+", Message: "+message+", Exchange of Origin: "+origExchange+"\n");
+        System.out.println("News Bulletins. " + msgId + " - Type: " + msgType + ", Message: " + message + ", Exchange of Origin: " + origExchange + "\n");
     }
-    //! [updatenewsbulletin]
+    //! [updatemktdepthl2]
 
     //! [managedaccounts]
     @Override
     public void managedAccounts(String accountsList) {
-        System.out.println("Account list: " +accountsList);
+        System.out.println("Account list: " + accountsList);
     }
-    //! [managedaccounts]
+    //! [updatenewsbulletin]
 
     //! [receivefa]
     @Override
     public void receiveFA(int faDataType, String xml) {
-        System.out.println("Receiving FA: "+faDataType+" - "+xml);
+        System.out.println("Receiving FA: " + faDataType + " - " + xml);
     }
-    //! [receivefa]
+    //! [managedaccounts]
 
     //! [historicaldata]
     @Override
     public void historicalData(int reqId, Bar bar) {
 
         barTime.add(bar.time());
-        assert listBars!= null;
+        assert listBars != null;
         listBars.add(bar);
 
         //this.priceAverage = (bar.low() + bar.high())/2;
     }
+    //! [receivefa]
+
     //! [historicaldata]
     //! [historicaldataend]
     @Override
     public void historicalDataEnd(int reqId, String startDateStr, String endDateStr) {
         System.out.println("TESTTT@@@@");
-        System.out.println("HistoricalDataEnd. "+reqId+" - Start Date: "+startDateStr+", End Date: "+endDateStr);
+        System.out.println("HistoricalDataEnd. " + reqId + " - Start Date: " + startDateStr + ", End Date: " + endDateStr);
     }
-    //! [historicaldataend]
-
 
     //! [scannerparameters]
     @Override
     public void scannerParameters(String xml) {
-        System.out.println("ScannerParameters. "+xml+"\n");
+        System.out.println("ScannerParameters. " + xml + "\n");
     }
-    //! [scannerparameters]
+    //! [historicaldataend]
 
     //! [scannerdata]
     @Override
     public void scannerData(int reqId, int rank,
                             ContractDetails contractDetails, String distance, String benchmark,
                             String projection, String legsStr) {
-        System.out.println("ScannerData. "+reqId+" - Rank: "+rank+", Symbol: "+contractDetails.contract().symbol()+", SecType: "+contractDetails.contract().secType()+", Currency: "+contractDetails.contract().currency()
-                +", Distance: "+distance+", Benchmark: "+benchmark+", Projection: "+projection+", Legs String: "+legsStr);
+        System.out.println("ScannerData. " + reqId + " - Rank: " + rank + ", Symbol: " + contractDetails.contract().symbol() + ", SecType: " + contractDetails.contract().secType() + ", Currency: " + contractDetails.contract().currency()
+                + ", Distance: " + distance + ", Benchmark: " + benchmark + ", Projection: " + projection + ", Legs String: " + legsStr);
     }
-    //! [scannerdata]
+    //! [scannerparameters]
 
     //! [scannerdataend]
     @Override
     public void scannerDataEnd(int reqId) {
-        System.out.println("ScannerDataEnd. "+reqId);
+        System.out.println("ScannerDataEnd. " + reqId);
     }
-    //! [scannerdataend]
+    //! [scannerdata]
 
     //! [realtimebar]
     @Override
@@ -346,41 +281,45 @@ public class EWrapperImpl implements EWrapper {
                             double low, double close, Decimal volume, Decimal wap, int count) {
         System.out.println("RealTimeBars. " + reqId + " - Time: " + time + ", Open: " + open + ", High: " + high + ", Low: " + low + ", Close: " + close + ", Volume: " + volume + ", Count: " + count + ", WAP: " + wap);
     }
+    //! [scannerdataend]
+
     //! [realtimebar]
     @Override
     public void currentTime(long time) {
         System.out.println("currentTime");
     }
+
     //! [fundamentaldata]
     @Override
     public void fundamentalData(int reqId, String data) {
-        System.out.println("FundamentalData. ReqId: ["+reqId+"] - Data: ["+data+"]");
+        System.out.println("FundamentalData. ReqId: [" + reqId + "] - Data: [" + data + "]");
     }
+
     //! [fundamentaldata]
     @Override
     public void deltaNeutralValidation(int reqId, DeltaNeutralContract deltaNeutralContract) {
         System.out.println("deltaNeutralValidation");
     }
+
     //! [ticksnapshotend]
     @Override
     public void tickSnapshotEnd(int reqId) {
-        System.out.println("TickSnapshotEnd!!!!!!!!!!!@@222: "+reqId);
+        System.out.println("TickSnapshotEnd!!!!!!!!!!!@@222: " + reqId);
     }
-    //! [ticksnapshotend]
 
     //! [marketdatatype]
     @Override
     public void marketDataType(int reqId, int marketDataType) {
-        System.out.println("MarketDataType. ["+reqId+"], Type: ["+marketDataType+"]\n");
+        System.out.println("MarketDataType. [" + reqId + "], Type: [" + marketDataType + "]\n");
     }
-    //! [marketdatatype]
+    //! [ticksnapshotend]
 
     //! [commissionreport]
     @Override
     public void commissionReport(CommissionReport commissionReport) {
-        System.out.println("CommissionReport. ["+commissionReport.execId()+"] - ["+commissionReport.commission()+"] ["+commissionReport.currency()+"] RPNL ["+commissionReport.realizedPNL()+"]");
+        System.out.println("CommissionReport. [" + commissionReport.execId() + "] - [" + commissionReport.commission() + "] [" + commissionReport.currency() + "] RPNL [" + commissionReport.realizedPNL() + "]");
     }
-    //! [commissionreport]
+    //! [marketdatatype]
 
     //! [position]
     @Override
@@ -388,20 +327,20 @@ public class EWrapperImpl implements EWrapper {
                          double avgCost) {
 
 
-                System.out.println("Position. " + account + " - Symbol: " + contract.symbol() +
-                        ", SecType: " + contract.secType() + ", Currency: " + contract.currency()
-                        + ", Position: " + pos + ", Avg cost: " + avgCost);
-            }
-
-
-    //! [position]
+        System.out.println("Position. " + account + " - Symbol: " + contract.symbol() +
+                ", SecType: " + contract.secType() + ", Currency: " + contract.currency()
+                + ", Position: " + pos + ", Avg cost: " + avgCost);
+    }
+    //! [commissionreport]
 
     //! [positionend]
     @Override
     public void positionEnd() {
-        System.out.println("PositionEnd \n");
+
     }
-    //! [positionend]
+
+
+    //! [position]
 
     //! [accountsummary]
     @Override
@@ -409,13 +348,15 @@ public class EWrapperImpl implements EWrapper {
                                String value, String currency) {
         System.out.println("Acct Summary. ReqId: " + reqId + ", Acct: " + account + ", Tag: " + tag + ", Value: " + value + ", Currency: " + currency);
     }
-    //! [accountsummary]
+    //! [positionend]
 
     //! [accountsummaryend]
     @Override
     public void accountSummaryEnd(int reqId) {
-        System.out.println("AccountSummaryEnd. Req Id: "+reqId+"\n");
+        System.out.println("AccountSummaryEnd. Req Id: " + reqId + "\n");
     }
+    //! [accountsummary]
+
     //! [accountsummaryend]
     @Override
     public void verifyMessageAPI(String apiData) {
@@ -436,22 +377,24 @@ public class EWrapperImpl implements EWrapper {
     public void verifyAndAuthCompleted(boolean isSuccessful, String errorText) {
         System.out.println("verifyAndAuthCompleted");
     }
+
     //! [displaygrouplist]
     @Override
     public void displayGroupList(int reqId, String groups) {
-        System.out.println("Display Group List. ReqId: "+reqId+", Groups: "+groups+"\n");
+        System.out.println("Display Group List. ReqId: " + reqId + ", Groups: " + groups + "\n");
+    }
+
+    //! [displaygroupupdated]
+    @Override
+    public void displayGroupUpdated(int reqId, String contractInfo) {
+        System.out.println("Display Group Updated. ReqId: " + reqId + ", Contract info: " + contractInfo + "\n");
     }
     //! [displaygrouplist]
 
     //! [displaygroupupdated]
     @Override
-    public void displayGroupUpdated(int reqId, String contractInfo) {
-        System.out.println("Display Group Updated. ReqId: "+reqId+", Contract info: "+contractInfo+"\n");
-    }
-    //! [displaygroupupdated]
-    @Override
     public void error(Exception e) {
-        System.out.println("Exception: "+e.getMessage());
+        System.out.println("Exception: " + e.getMessage());
     }
 
     @Override
@@ -459,18 +402,12 @@ public class EWrapperImpl implements EWrapper {
         System.out.println("Error STR");
     }
 
-
-
     //! [error]
     @Override
-    public void error(int id, int errorCode, String errorMsg,String var4) {
-        System.out.println("errorCode==" + errorCode);
-        if (errorCode < 2000 || errorCode == 2110) {
-            System.out.println("ERROR CODE IS===!!!====" + errorCode);
-            this.errorCode = errorCode;
-        }
+    public void error(int id, int errorCode, String errorMsg, String var4) {
         System.out.println("Error. Id: " + id + ", Code: " + errorCode + ", Msg: " + errorMsg + "\n");
     }
+
     //! [error]
     @Override
     public void connectionClosed() {
@@ -485,7 +422,6 @@ public class EWrapperImpl implements EWrapper {
             clientSocket.startAPI();
         }
     }
-    //! [connectack]
 
     //! [positionmulti]
     @Override
@@ -493,14 +429,14 @@ public class EWrapperImpl implements EWrapper {
                               Contract contract, Decimal pos, double avgCost) {
         System.out.println("Position Multi. Request: " + reqId + ", Account: " + account + ", ModelCode: " + modelCode + ", Symbol: " + contract.symbol() + ", SecType: " + contract.secType() + ", Currency: " + contract.currency() + ", Position: " + pos + ", Avg cost: " + avgCost + "\n");
     }
-    //! [positionmulti]
+    //! [connectack]
 
     //! [positionmultiend]
     @Override
     public void positionMultiEnd(int reqId) {
         System.out.println("Position Multi End. Request: " + reqId + "\n");
     }
-    //! [positionmultiend]
+    //! [positionmulti]
 
     //! [accountupdatemulti]
     @Override
@@ -508,30 +444,30 @@ public class EWrapperImpl implements EWrapper {
                                    String key, String value, String currency) {
         System.out.println("Account Update Multi. Request: " + reqId + ", Account: " + account + ", ModelCode: " + modelCode + ", Key: " + key + ", Value: " + value + ", Currency: " + currency + "\n");
     }
-    //! [accountupdatemulti]
+    //! [positionmultiend]
 
     //! [accountupdatemultiend]
     @Override
     public void accountUpdateMultiEnd(int reqId) {
         System.out.println("Account Update Multi End. Request: " + reqId + "\n");
     }
-    //! [accountupdatemultiend]
+    //! [accountupdatemulti]
 
     //! [securityDefinitionOptionParameter]
     @Override
     public void securityDefinitionOptionalParameter(int reqId, String exchange,
                                                     int underlyingConId, String tradingClass, String multiplier,
                                                     Set<String> expirations, Set<Double> strikes) {
-        System.out.println("Security Definition Optional Parameter. Request: "+reqId+", Trading Class: "+tradingClass+", Multiplier: "+multiplier+" \n");
+        System.out.println("Security Definition Optional Parameter. Request: " + reqId + ", Trading Class: " + tradingClass + ", Multiplier: " + multiplier + " \n");
     }
-    //! [securityDefinitionOptionParameter]
+    //! [accountupdatemultiend]
 
     //! [securityDefinitionOptionParameterEnd]
     @Override
     public void securityDefinitionOptionalParameterEnd(int reqId) {
         System.out.println("Security Definition Optional Parameter End. Request: " + reqId);
     }
-    //! [securityDefinitionOptionParameterEnd]
+    //! [securityDefinitionOptionParameter]
 
     //! [softDollarTiers]
     @Override
@@ -541,7 +477,7 @@ public class EWrapperImpl implements EWrapper {
         }
 
     }
-    //! [softDollarTiers]
+    //! [securityDefinitionOptionParameterEnd]
 
     //! [familyCodes]
     @Override
@@ -552,13 +488,13 @@ public class EWrapperImpl implements EWrapper {
 
         System.out.println();
     }
-    //! [familyCodes]
+    //! [softDollarTiers]
 
     //! [symbolSamples]
     @Override
     public void symbolSamples(int reqId, ContractDescription[] contractDescriptions) {
         System.out.println("Contract Descriptions. Request: " + reqId + "\n");
-        for (ContractDescription  cd : contractDescriptions) {
+        for (ContractDescription cd : contractDescriptions) {
             Contract c = cd.contract();
             StringBuilder derivativeSecTypesSB = new StringBuilder();
             for (String str : cd.derivativeSecTypes()) {
@@ -567,12 +503,12 @@ public class EWrapperImpl implements EWrapper {
             }
             System.out.print("Contract. ConId: " + c.conid() + ", Symbol: " + c.symbol() + ", SecType: " + c.secType() +
                     ", PrimaryExch: " + c.primaryExch() + ", Currency: " + c.currency() +
-                    ", DerivativeSecTypes:[" + derivativeSecTypesSB.toString() + "]");
+                    ", DerivativeSecTypes:[" + derivativeSecTypesSB + "]");
         }
 
         System.out.println();
     }
-    //! [symbolSamples]
+    //! [familyCodes]
 
     //! [mktDepthExchanges]
     @Override
@@ -586,14 +522,14 @@ public class EWrapperImpl implements EWrapper {
             );
         }
     }
-    //! [mktDepthExchanges]
+    //! [symbolSamples]
 
     //! [tickNews]
     @Override
     public void tickNews(int tickerId, long timeStamp, String providerCode, String articleId, String headline, String extraData) {
         System.out.println("Tick News. TickerId: " + tickerId + ", TimeStamp: " + timeStamp + ", ProviderCode: " + providerCode + ", ArticleId: " + articleId + ", Headline: " + headline + ", ExtraData: " + extraData + "\n");
     }
-    //! [tickNews]
+    //! [mktDepthExchanges]
 
     //! [smartcomponents]
     @Override
@@ -605,14 +541,14 @@ public class EWrapperImpl implements EWrapper {
                     ", exchange: " + item.getValue().getKey() + ", exchange letter: " + item.getValue().getValue());
         }
     }
-    //! [smartcomponents]
+    //! [tickNews]
 
     //! [tickReqParams]
     @Override
     public void tickReqParams(int tickerId, double minTick, String bboExchange, int snapshotPermissions) {
         System.out.println("Tick req params. Ticker Id:" + tickerId + ", Min tick: " + minTick + ", bbo exchange: " + bboExchange + ", Snapshot permissions: " + snapshotPermissions);
     }
-    //! [tickReqParams]
+    //! [smartcomponents]
 
     //! [newsProviders]
     @Override
@@ -623,7 +559,7 @@ public class EWrapperImpl implements EWrapper {
 
         System.out.println();
     }
-    //! [newsProviders]
+    //! [tickReqParams]
 
     //! [newsArticle]
     @Override
@@ -631,56 +567,56 @@ public class EWrapperImpl implements EWrapper {
         System.out.println("News Article. Request Id: " + requestId + ", ArticleType: " + articleType +
                 ", ArticleText: " + articleText);
     }
-    //! [newsArticle]
+    //! [newsProviders]
 
     //! [historicalNews]
     @Override
     public void historicalNews(int requestId, String time, String providerCode, String articleId, String headline) {
         System.out.println("Historical News. RequestId: " + requestId + ", Time: " + time + ", ProviderCode: " + providerCode + ", ArticleId: " + articleId + ", Headline: " + headline + "\n");
     }
-    //! [historicalNews]
+    //! [newsArticle]
 
     //! [historicalNewsEnd]
     @Override
     public void historicalNewsEnd(int requestId, boolean hasMore) {
         System.out.println("Historical News End. RequestId: " + requestId + ", HasMore: " + hasMore + "\n");
     }
-    //! [historicalNewsEnd]
+    //! [historicalNews]
 
     //! [headTimestamp]
     @Override
     public void headTimestamp(int reqId, String headTimestamp) {
         System.out.println("Head timestamp. Req Id: " + reqId + ", headTimestamp: " + headTimestamp);
     }
-    //! [headTimestamp]
+    //! [historicalNewsEnd]
 
     //! [histogramData]
     @Override
     public void histogramData(int reqId, List<HistogramEntry> items) {
         System.out.println(EWrapperMsgGenerator.histogramData(reqId, items));
     }
-    //! [histogramData]
+    //! [headTimestamp]
 
     //! [historicalDataUpdate]
     //@Override
     public void historicalDataUpdate(int reqId, Bar bar) {
-        System.out.println("HistoricalDataUpdate. "+reqId+" - Date: "+bar.time()+", Open: "+bar.open()+", High: "+bar.high()+", Low: "+bar.low()+", Close: "+bar.close()+", Volume: "+bar.volume()+", Count: "+bar.count()+", WAP: "+bar.wap());
+        System.out.println("HistoricalDataUpdate. " + reqId + " - Date: " + bar.time() + ", Open: " + bar.open() + ", High: " + bar.high() + ", Low: " + bar.low() + ", Close: " + bar.close() + ", Volume: " + bar.volume() + ", Count: " + bar.count() + ", WAP: " + bar.wap());
     }
-    //! [historicalDataUpdate]
+    //! [histogramData]
 
     //! [rerouteMktDataReq]
     @Override
     public void rerouteMktDataReq(int reqId, int conId, String exchange) {
         System.out.println(EWrapperMsgGenerator.rerouteMktDataReq(reqId, conId, exchange));
     }
-    //! [rerouteMktDataReq]
+    //! [historicalDataUpdate]
 
     //! [rerouteMktDepthReq]
     @Override
     public void rerouteMktDepthReq(int reqId, int conId, String exchange) {
         System.out.println(EWrapperMsgGenerator.rerouteMktDepthReq(reqId, conId, exchange));
     }
-    //! [rerouteMktDepthReq]
+    //! [rerouteMktDataReq]
 
     //! [marketRule]
     @Override
@@ -692,22 +628,22 @@ public class EWrapperImpl implements EWrapper {
             System.out.println("Price Increment. Low Edge: " + df.format(pi.lowEdge()) + ", Increment: " + df.format(pi.increment()));
         }
     }
-    //! [marketRule]
+    //! [rerouteMktDepthReq]
 
     //! [pnl]
     @Override
     public void pnl(int reqId, double dailyPnL, double unrealizedPnL, double realizedPnL) {
         System.out.println(EWrapperMsgGenerator.pnl(reqId, dailyPnL, unrealizedPnL, realizedPnL));
     }
-    //! [pnl]
+    //! [marketRule]
 
     //! [pnlsingle]
     @Override
     public void pnlSingle(int reqId, Decimal pos, double dailyPnL, double unrealizedPnL, double realizedPnL, double value) {
-        this.unrealizedPnL = unrealizedPnL;
+
         System.out.println(EWrapperMsgGenerator.pnlSingle(reqId, pos, dailyPnL, unrealizedPnL, realizedPnL, value));
     }
-    //! [pnlsingle]
+    //! [pnl]
 
     //! [historicalticks]
     @Override
@@ -716,7 +652,7 @@ public class EWrapperImpl implements EWrapper {
             System.out.println(EWrapperMsgGenerator.historicalTick(reqId, tick.time(), tick.price(), tick.size()));
         }
     }
-    //! [historicalticks]
+    //! [pnlsingle]
 
     //! [historicalticksbidask]
     @Override
@@ -726,7 +662,7 @@ public class EWrapperImpl implements EWrapper {
                     tick.sizeAsk()));
         }
     }
-    //! [historicalticksbidask]
+    //! [historicalticks]
 
     @Override
     //! [historicaltickslast]
@@ -736,7 +672,7 @@ public class EWrapperImpl implements EWrapper {
                     tick.specialConditions()));
         }
     }
-    //! [historicaltickslast]
+    //! [historicalticksbidask]
 
     //! [tickbytickalllast]
     @Override
@@ -744,7 +680,7 @@ public class EWrapperImpl implements EWrapper {
                                   String exchange, String specialConditions) {
         System.out.println(EWrapperMsgGenerator.tickByTickAllLast(reqId, tickType, time, price, size, tickAttribLast, exchange, specialConditions));
     }
-    //! [tickbytickalllast]
+    //! [historicaltickslast]
 
     //! [tickbytickbidask]
     @Override
@@ -752,34 +688,35 @@ public class EWrapperImpl implements EWrapper {
                                  TickAttribBidAsk tickAttribBidAsk) {
         System.out.println(EWrapperMsgGenerator.tickByTickBidAsk(reqId, time, bidPrice, askPrice, bidSize, askSize, tickAttribBidAsk));
     }
-    //! [tickbytickbidask]
+    //! [tickbytickalllast]
 
     //! [tickbytickmidpoint]
     @Override
     public void tickByTickMidPoint(int reqId, long time, double midPoint) {
         System.out.println(EWrapperMsgGenerator.tickByTickMidPoint(reqId, time, midPoint));
     }
-    //! [tickbytickmidpoint]
+    //! [tickbytickbidask]
 
     //! [orderbound]
     @Override
     public void orderBound(long orderId, int apiClientId, int apiOrderId) {
         System.out.println(EWrapperMsgGenerator.orderBound(orderId, apiClientId, apiOrderId));
     }
-    //! [orderbound]
+    //! [tickbytickmidpoint]
 
     //! [completedorder]
     @Override
     public void completedOrder(Contract contract, Order order, OrderState orderState) {
         System.out.println(EWrapperMsgGenerator.completedOrder(contract, order, orderState));
     }
-    //! [completedorder]
+    //! [orderbound]
 
     //! [completedordersend]
     @Override
     public void completedOrdersEnd() {
-        System.out.println("end"+EWrapperMsgGenerator.completedOrdersEnd());
+        System.out.println("end" + EWrapperMsgGenerator.completedOrdersEnd());
     }
+    //! [completedorder]
 
     //@Override
     public void replaceFAEnd(int i, String s) {
@@ -806,45 +743,18 @@ public class EWrapperImpl implements EWrapper {
 
     }
 
-
-
     public int getErrorCode() {
         return errorCode;
     }
 
-    public Map<Integer, Double> getMyTickets() {
-        return myTickets;
+    public void setErrorCode(int errorCode) {
+        this.errorCode = errorCode;
     }
 
-    public double getPriceAverage() {
-        return priceAverage;
-    }
-
-    public void setPriceAverage(double priceAverage) {
-        this.priceAverage = priceAverage;
-    }
-
-    public List<Double> getBarDayClosedPrice() {
-        return barDayClosedPrice;
-    }
-
-    public Set<Contract> getContracts() {
-        return contracts;
-    }
-
-    public void setContracts(Set<Contract> contracts) {
-        this.contracts = contracts;
-    }
-
-    public double getUnrealizedPnL() {
-        return unrealizedPnL;
-    }
 
     public List<Bar> getListBars() {
         return listBars;
     }
-
-
 
 
     //! [completedordersend]

@@ -25,11 +25,8 @@ public class ScannerRunner {
         MarketScannerService service = new MarketScannerService(
                 ibClient,
                 new AtrChannel(),
-                new Volume(),
                 new ChannelDetector(),
-                new AdxTrendImpl(),
-                macdCalculators,
-                new Colors()
+                macdCalculators
         );
         try {
             service.scan(config);
