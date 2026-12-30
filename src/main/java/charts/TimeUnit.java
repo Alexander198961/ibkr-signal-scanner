@@ -1,6 +1,9 @@
 package charts;
 
 public class TimeUnit {
+    private String barSizeSetting;
+    private String duration;
+
     public TimeUnit(String barSizeSetting, String duration) {
         this.barSizeSetting = barSizeSetting;
         this.duration = duration;
@@ -14,8 +17,6 @@ public class TimeUnit {
         this.barSizeSetting = barSizeSetting;
     }
 
-    String barSizeSetting;
-
     public String getDurationString() {
         return duration;
     }
@@ -23,6 +24,4 @@ public class TimeUnit {
     public void setDurationString(String durationString) {
         this.duration = durationString;
     }
-
-    String duration;
 }
