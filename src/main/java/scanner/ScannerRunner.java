@@ -11,7 +11,7 @@ public class ScannerRunner {
     public static void main(String[] args) {
 
         ScannerConfig config = new ScannerConfig(
-                List.of("NFE"),
+                List.of("SOXL"),
                 1.5
         );
 
