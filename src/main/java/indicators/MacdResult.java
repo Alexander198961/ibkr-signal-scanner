@@ -6,7 +6,7 @@ public class MacdResult implements Serializable {
     private static final long serialVersionUID = 99L;
     private double signalLine;
     private double macdLine;
-    private String ticketName;
+
 
     private List<Double> macdList;
     private List<Double> signalLineList;
@@ -35,9 +35,7 @@ public class MacdResult implements Serializable {
         this.signalLineList = signalLineList;
     }
 
-    public String getTicketName() {
-        return this.ticketName;
-    }
+
 
     public int hashCode() {
         int result = 10;
@@ -58,7 +56,13 @@ public class MacdResult implements Serializable {
             return false;
         } else {
             MacdResult macdResult = (MacdResult)obj;
-            return macdResult.getTicketName().equals(this.ticketName);
+            if(macdResult.macdLine == this.macdLine &&  this.signalLine == macdResult.signalLine ){
+                return true;
+            }
+            else {
+                return false;
+            }
+           
         }
     }
 

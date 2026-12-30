@@ -4,7 +4,7 @@ import com.ib.client.Bar;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AtrChannel implements Trend {
+public class AtrChannel implements AverageTrueRange {
 
     @Override
     public double calculate(List<Bar> barList) {

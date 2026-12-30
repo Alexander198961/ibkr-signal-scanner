@@ -18,19 +18,19 @@ public class MarketScannerService {
 
     private static final Logger LOGGER = Logger.getLogger(MarketScannerService.class.getName());
     private final MarketDataClient marketDataClient;
-    private final Trend atrTrend;
+    private final AverageTrueRange averageTrueRange;
     private final ChannelDetector channelDetector;
     private final Map<MacdType, Macd> macdCalculators;
 
 
     public MarketScannerService(
             MarketDataClient marketDataClient,
-            Trend atrTrend,
+            AverageTrueRange averageTrueRange,
             ChannelDetector channelDetector,
             Map<MacdType, Macd> macdCalculators
     ) {
         this.marketDataClient = Objects.requireNonNull(marketDataClient);
-        this.atrTrend = Objects.requireNonNull(atrTrend);
+        this.averageTrueRange = Objects.requireNonNull(averageTrueRange);
         this.channelDetector = Objects.requireNonNull(channelDetector);
         this.macdCalculators = Objects.requireNonNull(macdCalculators);
 
@@ -57,7 +57,7 @@ public class MarketScannerService {
             return;
         }
 
-        double atrValue = atrTrend.calculate(bars);
+        double atrValue = averageTrueRange.calculate(bars);
         double lastClose = bars.get(bars.size() - 1).close();
 
         List<Double> closePrices = bars.stream()
