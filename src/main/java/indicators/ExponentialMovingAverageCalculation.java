@@ -3,12 +3,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ExponentialMovingAverageCalculation implements MovingAverageCalculation<List<Double>> {
-    private final MovingAverageCalculation<Double> simpleMovingAverageCalculation = new SimpleMovingAverageCalculation();
+    private final MovingAverageCalculation<List<Double>> simpleMovingAverageCalculation = new SimpleMovingAverageCalculation();
     @Override
     public List<Double> calculate(List<Double> arrayClosesPrice, int timePeriod) {
         double k = (double) 2 / (timePeriod + 1);
         List<Double> emaList = new ArrayList<>();
-        double prevEma = simpleMovingAverageCalculation.calculate(arrayClosesPrice, timePeriod);
+        List<Double> smaList = simpleMovingAverageCalculation.calculate(arrayClosesPrice, timePeriod);
+        if (smaList.isEmpty()) {
+            return emaList;
+        }
+        double prevEma = smaList.get(0);
         emaList.add(prevEma);
         for (int i = timePeriod; i < arrayClosesPrice.size(); i++) {
             double price = arrayClosesPrice.get(i);

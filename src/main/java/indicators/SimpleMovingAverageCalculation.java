@@ -1,10 +1,26 @@
 package indicators;
+import java.util.ArrayList;
 import java.util.List;
 
-public class SimpleMovingAverageCalculation implements MovingAverageCalculation<Double> {
+public class SimpleMovingAverageCalculation implements MovingAverageCalculation<List<Double>> {
     @Override
-    public Double calculate(List<Double> prices, int period) {
-        double value = prices.stream().limit(period).mapToDouble(price -> price).sum() / period;
-        return value;
+    public List<Double> calculate(List<Double> prices, int period) {
+        if (prices == null || prices.size() < period || period <= 0) {
+            return new ArrayList<>();
+        }
+        List<Double> smaList = new ArrayList<>();
+        double sum = 0;
+        for (int i = 0; i < period; i++) {
+            sum += prices.get(i);
+        }
+        double currentSma = sum / period;
+        smaList.add(currentSma);
+
+        for (int i = period; i < prices.size(); i++) {
+            sum = sum - prices.get(i - period) + prices.get(i);
+            currentSma = sum / period;
+            smaList.add(currentSma);
+        }
+        return smaList;
     }
 }
