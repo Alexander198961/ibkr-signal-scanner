@@ -11,6 +11,8 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import java.util.stream.Collectors;
+
 public class MarketScannerService {
 
 
@@ -46,31 +48,21 @@ public class MarketScannerService {
     }
 
     private void scanTicker(String ticker, ScannerConfig config) throws Exception {
+        System.out.println("Scanning ticker: " + ticker);
 
-
-        List<Bar> bars = new ArrayList<>();
-
-
-        if (bars == null || bars.isEmpty()) {
-            System.out.println(" Empty tickers, requesting IB data");
-        }
-
-
-        bars = marketDataClient.requestIbData(ticker);
+        List<Bar> bars = marketDataClient.requestIbData(ticker);
 
         if (bars == null || bars.isEmpty()) {
-            System.out.println("No bar data available for {" + ticker + "}, skipping");
+            System.out.println("No bar data available for [" + ticker + "], skipping");
             return;
         }
 
         double atrValue = atrTrend.calculate(bars);
         double lastClose = bars.get(bars.size() - 1).close();
 
-        //LOGGER.log(Level.INFO, "Ticker={" } ADX={} VolumeRatio={}" + ticker adxValue, volumeStatus);
-
         List<Double> closePrices = bars.stream()
                 .map(Bar::close)
-                .toList();
+                .collect(Collectors.toList());
 
         boolean anyUpperChannel = false;
 
@@ -80,30 +72,17 @@ public class MarketScannerService {
             MacdResult macdResult = macdCalculator.macdCalculation(closePrices);
             List<Double> emaList = macdResult.getEmaList();
             if (emaList == null || emaList.isEmpty()) {
-                // log.warn("Empty EMA list for {} ({})", ticker, macdType);
                 continue;
             }
 
             double lastEma = emaList.get(emaList.size() - 1);
             boolean isUpperChannel = channelDetector.checkChannel(lastEma, atrValue, lastClose, config.getEmaSpikeThreshold());
             anyUpperChannel |= isUpperChannel;
-
-            //   log.debug("Ticker={} MacdType={} UpperChannel={}", ticker, macdType, isUpperChannel);
         }
 
         if (anyUpperChannel) {
-            // todo fix
-            System.out.println("UPPER channel!!!!!!!!!!!!!!!!");
-            // notification.sendNotification("UPPER Channel: " + ticker, config.alertRecipient());
+            System.out.println("ALERT: UPPER channel detected for " + ticker);
         }
-        //System.exit(0);
-/*
-        if (volumeStatus > config.volumeSpikeThreshold()) {
-            log.info("{}Volume CHANGED ({}) for {}{}",
-                    ansiColors.red(), volumeStatus, ticker, ansiColors.reset());
-        }
-
- */
     }
 }
 

@@ -10,17 +10,13 @@
 }
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17) // or 21, 11, etc.
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 jar {
     duplicatesStrategy(DuplicatesStrategy.EXCLUDE)
     manifest {
-        attributes "Main-Class": "ScannerRunner"
-    }
-
-    from {
-        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+        attributes "Main-Class": "scanner.ScannerRunner"
     }
 }
 

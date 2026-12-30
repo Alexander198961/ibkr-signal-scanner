@@ -1,7 +1,6 @@
 package scanner;
 
 import client.MarketDataClient;
-import color.Colors;
 import indicators.*;
 
 import java.util.Map;
@@ -11,7 +10,7 @@ public class ScannerRunner {
     public static void main(String[] args) {
 
         ScannerConfig config = new ScannerConfig(
-                List.of("SOXL"),
+                List.of("FTNT"),
                 1.5
         );
 
