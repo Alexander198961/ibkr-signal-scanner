@@ -2,6 +2,7 @@ package scanner;
 
 import client.MarketDataClient;
 import com.ib.client.Bar;
+import color.Colors;
 import indicators.*;
 
 import java.util.ArrayList;
@@ -76,8 +77,13 @@ public class MarketScannerService {
             }
 
             double lastEma = emaList.get(emaList.size() - 1);
-            boolean isUpperChannel = channelDetector.checkChannel(lastEma, atrValue, lastClose, config.getEmaSpikeThreshold());
-            anyUpperChannel |= isUpperChannel;
+            ChannelSignal signal = channelDetector.checkChannel(lastEma, atrValue, lastClose, config.getEmaSpikeThreshold());
+            if (signal == ChannelSignal.UPPER_BREAKOUT) {
+                System.out.println(Colors.ANSI_GREEN + " UPPER Channel SELL RIGHT NOW" + Colors.ANSI_RESET);
+                anyUpperChannel = true;
+            } else if (signal == ChannelSignal.OVERSOLD) {
+                System.out.println(Colors.ANSI_RED + " oversold area" + Colors.ANSI_RESET);
+            }
         }
 
         if (anyUpperChannel) {
