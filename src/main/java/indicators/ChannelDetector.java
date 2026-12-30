@@ -1,28 +1,27 @@
 package indicators;
 
 import color.Colors;
-import scanner.ScannerConfig;
 
 public class ChannelDetector {
-    public double getHighEmaChanel() {
-        return highEmaChanel;
+    private double highEmaChannel;
+    private double lowEmaChannel;
+    private double ema;
+
+    public double getHighEmaChannel() {
+        return highEmaChannel;
     }
 
-    public void setHighEmaChanel(double highEmaChanel) {
-        this.highEmaChanel = highEmaChanel;
+    public void setHighEmaChannel(double highEmaChannel) {
+        this.highEmaChannel = highEmaChannel;
     }
 
-    private double highEmaChanel;
-
-    public double getLowEmaChanel() {
-        return lowEmaChanel;
+    public double getLowEmaChannel() {
+        return lowEmaChannel;
     }
 
-    public void setLowEmaChanel(double lowEmaChanel) {
-        this.lowEmaChanel = lowEmaChanel;
+    public void setLowEmaChannel(double lowEmaChannel) {
+        this.lowEmaChannel = lowEmaChannel;
     }
-
-    private double lowEmaChanel;
 
     public double getEma() {
         return ema;
@@ -32,20 +31,17 @@ public class ChannelDetector {
         this.ema = ema;
     }
 
-    private double ema;
-    public boolean checkChannel(double ema, double attr, double currentValue,  double emaSpikeThreshold) {
+    public boolean checkChannel(double ema, double atr, double currentValue, double emaSpikeThreshold) {
         this.ema = ema;
-        highEmaChanel = ema + emaSpikeThreshold * attr;
-        lowEmaChanel = ema - emaSpikeThreshold * attr;
-        if (highEmaChanel < currentValue) {
+        highEmaChannel = ema + emaSpikeThreshold * atr;
+        lowEmaChannel = ema - emaSpikeThreshold * atr;
+        if (highEmaChannel < currentValue) {
             System.out.println(Colors.ANSI_GREEN + " UPPER Channel SELL RIGHT NOW" + Colors.ANSI_RESET);
             return true;
-        }
-        else if( (currentValue<lowEmaChanel) || lowEmaChanel<currentValue && currentValue < ema){
-            System.out.println(Colors.ANSI_RED+ " oversold area" + Colors.ANSI_RESET);
+        } else if ((currentValue < lowEmaChannel) || (lowEmaChannel < currentValue && currentValue < ema)) {
+            System.out.println(Colors.ANSI_RED + " oversold area" + Colors.ANSI_RESET);
             return false;
         }
         return false;
     }
-
 }

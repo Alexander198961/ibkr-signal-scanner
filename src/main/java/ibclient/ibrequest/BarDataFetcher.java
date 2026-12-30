@@ -6,7 +6,6 @@ import charts.TimeUnit;
 import ibclient.EWrapperImpl;
 
 import java.util.List;
-import java.util.Optional;
 
 public final class BarDataFetcher extends BarDataRequest {
     public BarDataFetcher(EWrapperImpl eWrapper) {
@@ -14,11 +13,6 @@ public final class BarDataFetcher extends BarDataRequest {
     }
 
     public List<Bar> addNewBars(Contract contract, TimeUnit timeUnit) throws Exception {
-        List<Bar> bars = requestHistoryData(contract, timeUnit);
-        return bars;
-    }
-
-    private Bar getLastBar(List<Bar> list) {
-        return list.isEmpty() ? null : Optional.of(list.get(list.size() - 1)).get();
+        return requestHistoryData(contract, timeUnit);
     }
 }
