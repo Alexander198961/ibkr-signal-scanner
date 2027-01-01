@@ -1,6 +1,9 @@
 package scanner;
 
 import client.MarketDataClient;
+import configuration.ConfigResolver;
+import configuration.IbkrConfig;
+import configuration.ThresholdConfig;
 import indicators.*;
 
 import java.util.Arrays;
@@ -24,10 +27,13 @@ public class ScannerRunner {
         } else {
             tickers = List.of("FTNT");
         }
-
+        ConfigResolver resolver = ConfigResolver.fromClasspath("/application.properties");
+        ThresholdConfig thresholdConfig = ThresholdConfig.load(resolver);
+        IbkrConfig ibkrConfig = IbkrConfig.load(resolver);
+        ;
         ScannerConfig config = new ScannerConfig(
                 tickers,
-                1.5
+                thresholdConfig.emaSpikeThreshold()
         );
 
         Map<MacdType, Macd> macdCalculators = Map.of(
@@ -35,7 +41,7 @@ public class ScannerRunner {
 
 
         MarketDataClient ibClient = new MarketDataClient();
-        ibClient.runSignalHandler();
+        ibClient.runSignalHandler( ibkrConfig);
         // wraps resetBar() & requestIbData()
         MarketScannerService service = new MarketScannerService(
                 ibClient,

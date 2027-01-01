@@ -15,12 +15,33 @@ public class IBSignalHandler implements Runnable {
         this.wrapper = wrapper;
     }
 
+
+    public String getHost() {
+        return host;
+    }
+
+    public void setHost(String host) {
+        this.host = host;
+    }
+
+    private String host;
+
+    public int getPort() {
+        return port;
+    }
+
+    public void setPort(int port) {
+        this.port = port;
+    }
+
+    private int port;
+
     private static final Logger LOGGER = Logger.getLogger(IBSignalHandler.class.getName());
     EClientSocket m_client;
     private EWrapperImpl wrapper;
     private AtomicBoolean running = new AtomicBoolean(true);
     private Thread signalThread;
-    private IbkrConfig config = IbkrConfig.load();
+
 
     public void stop() {
         running.set(false);
@@ -32,12 +53,15 @@ public class IBSignalHandler implements Runnable {
         }
     }
 
+
+
+
     @Override
     public void run() {
         System.out.println("Started");
         m_client = wrapper.getClient();
         final EReaderSignal m_signal = wrapper.getSignal();
-        m_client.eConnect(config.host(), config.port(), 0);
+        m_client.eConnect(host, port, 0);
         assert m_client.isConnected();
         final EReader reader = new EReader(m_client, m_signal);
         reader.start();

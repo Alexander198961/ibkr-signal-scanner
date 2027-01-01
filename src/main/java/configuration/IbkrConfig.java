@@ -6,33 +6,25 @@ import java.util.Properties;
 
 public record IbkrConfig(String host, int port) {
 
+    public IbkrConfig {
+        if (host == null || host.isBlank()) {
+            throw new IllegalArgumentException("host must not be blank");
+        }
+        if (port <= 0 || port > 65535) {
+            throw new IllegalArgumentException("port out of range: " + port);
+        }
+    }
 
     public static IbkrConfig load() {
-        Properties props = new Properties();
-        try (InputStream in = IbkrConfig.class.getResourceAsStream("/application.properties")) {
-            if (in != null) {
-                props.load(in);
-            }
-        } catch (IOException e) {
-            throw new IllegalStateException("Failed to load application.properties", e);
-        }
+        return load(ConfigResolver.fromClasspath("/application.properties"));
+    }
 
-        String host = resolve("IBKR_HOST", "ibkr.host", props, "127.0.0.1");
-        int port = Integer.parseInt(resolve("IBKR_PORT", "ibkr.port", props, "7496"));
+    public static IbkrConfig load(ConfigResolver resolver) {
 
+        String host = resolver.string("IBKR_HOST", "ibkr.host", "127.0.0.1");
+        int port = resolver.intValue("IBKR_PORT", "ibkr.port", 7497);
         return new IbkrConfig(host, port);
     }
 
-    private static String resolve(String envKey, String propKey, Properties props, String fallback) {
-        // Priority: JVM -D flag > environment variable > application.properties > safe default
-        String sysProp = System.getProperty(propKey);
-        if (sysProp != null && !sysProp.isBlank()) {
-            return sysProp.trim();
-        }
-        String env = System.getenv(envKey);
-        if (env != null && !env.isBlank()) {
-            return env.trim();
-        }
-        return props.getProperty(propKey, fallback).trim();
-    }
+
 }

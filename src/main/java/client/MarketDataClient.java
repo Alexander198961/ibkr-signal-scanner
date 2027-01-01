@@ -4,6 +4,7 @@ import charts.TimeUnit;
 import com.ib.client.Bar;
 import com.ib.client.Contract;
 import com.ib.client.EClientSocket;
+import configuration.IbkrConfig;
 import ibclient.EWrapperImpl;
 import ibclient.IBSignalHandler;
 import ibclient.USStockContract;
@@ -17,7 +18,9 @@ public class MarketDataClient {
     protected EClientSocket m_client = wrapper.getClient();
     protected IBSignalHandler ibSignalHandler = new IBSignalHandler(wrapper);
 
-    public void runSignalHandler() {
+    public void runSignalHandler(IbkrConfig ibkrConfig) {
+        ibSignalHandler.setHost(ibkrConfig.host());
+        ibSignalHandler.setPort(ibkrConfig.port());
         ibSignalHandler.run();
         m_client = wrapper.getClient();
         assert m_client.isConnected();
