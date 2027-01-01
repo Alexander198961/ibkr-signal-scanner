@@ -1,0 +1,1 @@
+License & Disclaimer: Code is released under the MIT License (see LICENSE). This software is for educational purposes only and is not financial advice. Always test with paper trading (port 7497) before connecting to a live account.
