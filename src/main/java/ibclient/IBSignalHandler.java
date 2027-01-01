@@ -3,6 +3,7 @@ package ibclient;
 import com.ib.client.EClientSocket;
 import com.ib.client.EReader;
 import com.ib.client.EReaderSignal;
+import configuration.IbkrConfig;
 
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -19,6 +20,7 @@ public class IBSignalHandler implements Runnable {
     private EWrapperImpl wrapper;
     private AtomicBoolean running = new AtomicBoolean(true);
     private Thread signalThread;
+    private IbkrConfig config = IbkrConfig.load();
 
     public void stop() {
         running.set(false);
@@ -35,7 +37,7 @@ public class IBSignalHandler implements Runnable {
         System.out.println("Started");
         m_client = wrapper.getClient();
         final EReaderSignal m_signal = wrapper.getSignal();
-        m_client.eConnect("127.0.0.1", 7496, 0);
+        m_client.eConnect(config.host(), config.port(), 0);
         assert m_client.isConnected();
         final EReader reader = new EReader(m_client, m_signal);
         reader.start();
