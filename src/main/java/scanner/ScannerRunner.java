@@ -7,7 +7,6 @@ import configuration.ThresholdConfig;
 import indicators.*;
 
 import java.util.Arrays;
-import java.util.Map;
 import java.util.List;
 import java.util.stream.Collectors;
 public class ScannerRunner {
@@ -36,8 +35,7 @@ public class ScannerRunner {
                 thresholdConfig.emaSpikeThreshold()
         );
 
-        Map<MacdType, Macd> macdCalculators = Map.of(
-                MacdType.longTerm, new MacdCalculatorImpl(thresholdConfig.macdFast(), thresholdConfig.macdSlow(), thresholdConfig.macdSignal()));
+        Macd macdCalculators = new MacdCalculatorImpl(thresholdConfig.macdFast(), thresholdConfig.macdSlow(), thresholdConfig.macdSignal());
 
 
         MarketDataClient ibClient = new MarketDataClient();
