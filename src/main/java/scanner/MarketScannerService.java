@@ -40,6 +40,7 @@ public class MarketScannerService {
     public void scan(ScannerConfig config) {
         for (String ticker : config.tickers()) {
             try {
+                LOGGER.info("ticker " +  ticker);
                 scanTicker(ticker, config);
             } catch (Exception ex) {
                 LOGGER.log(Level.FINEST, "Failed scanning ticker {}" + ticker + ex.getCause());
@@ -60,6 +61,7 @@ public class MarketScannerService {
 
         double atrValue = averageTrueRange.calculate(bars);
         double lastClose = bars.get(bars.size() - 1).close();
+        double spikeThreshold = config.getEmaSpikeThreshold();
 
         List<Double> closePrices = bars.stream()
                 .map(Bar::close)
@@ -68,6 +70,7 @@ public class MarketScannerService {
         boolean anyUpperChannel = false;
 
         for (Map.Entry<MacdType, Macd> entry : macdCalculators.entrySet()) {
+            MacdType macdType = entry.getKey();
             Macd macdCalculator = entry.getValue();
 
             MacdResult macdResult = macdCalculator.macdCalculation(closePrices);
@@ -77,17 +80,24 @@ public class MarketScannerService {
             }
 
             double lastEma = emaList.get(emaList.size() - 1);
-            ChannelSignal signal = channelDetector.checkChannel(lastEma, atrValue, lastClose, config.getEmaSpikeThreshold());
+            ChannelSignal signal = channelDetector.checkChannel(lastEma, atrValue, lastClose, spikeThreshold);
+
             if (signal == ChannelSignal.UPPER_BREAKOUT) {
-                System.out.println(Colors.ANSI_GREEN + " UPPER Channel SELL RIGHT NOW" + Colors.ANSI_RESET);
+                System.out.printf(
+                        "%s[%s | %s] UPPER_BREAKOUT | close=%.2f | ema=%.2f | atr=%.2f | spike=%.2f%s%n",
+                        Colors.ANSI_GREEN, ticker, macdType, lastClose, lastEma, atrValue, spikeThreshold, Colors.ANSI_RESET
+                );
                 anyUpperChannel = true;
             } else if (signal == ChannelSignal.OVERSOLD) {
-                System.out.println(Colors.ANSI_RED + " oversold area" + Colors.ANSI_RESET);
+                System.out.printf(
+                        "%s[%s | %s] OVERSOLD | close=%.2f | ema=%.2f | atr=%.2f | spike=%.2f%s%n",
+                        Colors.ANSI_RED, ticker, macdType, lastClose, lastEma, atrValue, spikeThreshold, Colors.ANSI_RESET
+                );
             }
         }
 
         if (anyUpperChannel) {
-            System.out.println("ALERT: UPPER channel detected for " + ticker);
+            System.out.println("ALERT: UPPER_BREAKOUT detected for " + ticker);
         }
     }
 }

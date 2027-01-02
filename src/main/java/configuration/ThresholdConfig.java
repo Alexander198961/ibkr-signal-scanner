@@ -1,6 +1,6 @@
 package configuration;
 
-public record ThresholdConfig (double emaSpikeThreshold){
+public record ThresholdConfig (double emaSpikeThreshold, int macdFast, int macdSlow, int macdSignal){
     public ThresholdConfig {
         if (emaSpikeThreshold <= 0) {
             throw new IllegalArgumentException(
@@ -19,7 +19,23 @@ public record ThresholdConfig (double emaSpikeThreshold){
                 "threshold.ema-spike",
                 1.5
         );
-        return new ThresholdConfig(emaSpikeThreshold);
+        int macdFast = resolver.intValue(
+                "THRESHOLD_EMA_SPIKE",
+                "macd.fast",
+                12
+        );
+
+        int macdSlow = resolver.intValue(
+                "THRESHOLD_EMA_SPIKE",
+                "macd.slow",
+                26
+        );
+        int macdSignal = resolver.intValue(
+                "THRESHOLD_EMA_SPIKE",
+                "macd.signal",
+                9
+        );
+        return new ThresholdConfig(emaSpikeThreshold,macdFast, macdSlow , macdSignal );
 
     }
 }

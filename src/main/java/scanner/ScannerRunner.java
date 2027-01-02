@@ -37,7 +37,7 @@ public class ScannerRunner {
         );
 
         Map<MacdType, Macd> macdCalculators = Map.of(
-                MacdType.longTerm, new MacdCalculatorImpl(12, 26, 9));
+                MacdType.longTerm, new MacdCalculatorImpl(thresholdConfig.macdFast(), thresholdConfig.macdSlow(), thresholdConfig.macdSignal()));
 
 
         MarketDataClient ibClient = new MarketDataClient();
